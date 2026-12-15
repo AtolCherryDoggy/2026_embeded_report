@@ -4,6 +4,7 @@
 import os, sys, json, struct
 
 THRESHOLD = 0.15    # 임계값: threshold_test.py 실험 결과로 정한다
+SAMPLES = 3         # 한 사람당 저장할 샘플 수 (임계값 실험할 때는 10)
 DB_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "patterns.json")
 HAPPY, HUH, SLEEP = "\x00\x01", "\x02\x03", "\x04\x05"   # LCD CGRAM 표정 (각 2칸)
 
@@ -68,8 +69,8 @@ def learn(db):
         show(SLEEP + " READY")
         return
     samples = []
-    while len(samples) < 3:         # 한 번 이상하게 쳐도 흔들리지 않게 3번 받는다
-        show(HUH + " LEARN", name + " " + str(len(samples) + 1) + "/3")
+    while len(samples) < SAMPLES:   # 한 번 이상하게 쳐도 흔들리지 않게 여러 번 받는다
+        show(HUH + " LEARN", name + " " + str(len(samples) + 1) + "/" + str(SAMPLES))
         event = read_event()
         if event[0] == 1:           # 학습 버튼을 다시 누르면 취소
             show(SLEEP + " CANCELED")
