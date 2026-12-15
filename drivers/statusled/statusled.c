@@ -3,8 +3,10 @@
  *
  * /dev/statusled 에 1바이트를 쓰면
  *   bit0 → 초록 LED (GPIO 20)
- *   bit1 → 빨강 LED (GPIO 21)
+ *   bit1 → 빨강 LED (GPIO 12)
  * 을 켜거나 끈다.  예) 0x01 초록, 0x02 빨강, 0x03 둘 다, 0x00 끔
+ *
+ * 빨강은 원래 GPIO 21 이었지만, 21번 핀에서 LED가 켜지지 않아 GPIO 12 로 옮겼다.
  */
 
 #include <linux/module.h>
@@ -16,26 +18,30 @@
 /* GPIO 레지스터 (BCM2711, docs/team_rules.md 1번과 같은 이름) */
 #define GPIO_BASE   0xFE200000
 #define GPIO_SIZE   0xF4
-#define GPFSEL2     0x08    /* GPIO 20~29 의 기능 선택 */
+#define GPFSEL0     0x00    /* GPIO 0~9 의 기능 선택. 다음 레지스터는 4바이트씩 뒤 */
+                            /* GPFSEL1 = 0x04 (10~19), GPFSEL2 = 0x08 (20~29) */
 #define GPSET0      0x1C    /* 1을 쓴 핀만 HIGH */
 #define GPCLR0      0x28    /* 1을 쓴 핀만 LOW */
 
 #define LED_G       20      /* 초록 */
-#define LED_R       21      /* 빨강 */
+#define LED_R       12      /* 빨강 */
 
 static void __iomem *gpio_base;
 
 /* 핀 하나를 출력으로 만든다.
- * GPFSEL2 에는 LCD(22~25, 27)와 버튼(26) 핀도 들어 있으므로
- * 통째로 덮어쓰지 않고 내 3비트만 지우고 다시 쓴다. */
+ * GPFSEL 레지스터 하나가 핀 10개를 맡는다 (핀 하나당 3비트).
+ *   초록(20) → GPFSEL2 : LCD(22~25, 27), 버튼(26) 핀과 같이 쓴다
+ *   빨강(12) → GPFSEL1 : 하양 LED(16), LCD D7(18), 학습 버튼(19) 핀과 같이 쓴다
+ * 그래서 통째로 덮어쓰지 않고 내 3비트만 지우고 다시 쓴다. */
 static void set_output(int pin)
 {
-    int shift = (pin % 10) * 3;
-    u32 val = readl(gpio_base + GPFSEL2);
+    int reg = GPFSEL0 + (pin / 10) * 4;     /* 몇 번째 GPFSEL 인지 */
+    int shift = (pin % 10) * 3;             /* 그 안에서 몇 번 비트부터인지 */
+    u32 val = readl(gpio_base + reg);
 
     val &= ~(0x7 << shift);     /* 내 3비트만 0으로 */
     val |= (0x1 << shift);      /* 001 = 출력 */
-    writel(val, gpio_base + GPFSEL2);
+    writel(val, gpio_base + reg);
 }
 
 /* LED 하나를 켜거나 끈다.
@@ -112,7 +118,7 @@ static void __exit statusled_exit(void)
 
     led_set(LED_G, 0);
     led_set(LED_R, 0);
-    /* GPFSEL2 는 0으로 되돌리지 않는다 — LCD·버튼 설정까지 지워진다 */
+    /* GPFSEL 은 0으로 되돌리지 않는다 — LCD·버튼 설정까지 지워진다 */
 
     iounmap(gpio_base);
     pr_info("statusled: unloaded\n");

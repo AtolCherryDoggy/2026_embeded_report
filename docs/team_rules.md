@@ -18,6 +18,7 @@
 #define GPIO_BASE   0xFE200000
 #define GPIO_SIZE   0xF4
 
+#define GPFSEL0     0x00
 #define GPFSEL1     0x04
 #define GPFSEL2     0x08
 #define GPSET0      0x1C
@@ -51,6 +52,7 @@
 
 | GPIO | 용도 | 담당 | 비트 |
 | --- | --- | --- | --- |
+| 12 | 빨강 LED | B | 6–8 |
 | 16 | 하양 LED | C | 18–20 |
 | 18 | LCD D7 | A | 24–26 |
 | 19 | 학습 버튼 | C | 27–29 |
@@ -60,7 +62,7 @@
 | GPIO | 용도 | 담당 | 비트 |
 | --- | --- | --- | --- |
 | 20 | 초록 LED | B | 0–2 |
-| 21 | 빨강 LED | B | 3–5 |
+| 21 | (사용 안 함 — 빨강 LED가 켜지지 않아 GPIO 12로 옮김) | — | 3–5 |
 | 22 | LCD E | A | 6–8 |
 | 23 | LCD D6 | A | 9–11 |
 | 24 | LCD D5 | A | 12–14 |

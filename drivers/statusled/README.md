@@ -2,7 +2,9 @@
 
 `/dev/statusled`에 1바이트를 쓰면 LED가 켜지고 꺼집니다.
 
-| 값 | 초록 (GPIO 20) | 빨강 (GPIO 21) |
+> 빨강은 원래 GPIO 21이었지만, 21번 핀에서 LED가 켜지지 않아 **GPIO 12**로 옮겼습니다.
+
+| 값 | 초록 (GPIO 20, 물리 38) | 빨강 (GPIO 12, 물리 32) |
 | --- | --- | --- |
 | `0x00` | 끔 | 끔 |
 | `0x01` | 켬 | 끔 |
@@ -24,7 +26,7 @@ make KDIR=~/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
 sudo insmod statusled.ko
 dmesg | tail -n 3              # "statusled: loaded" 가 보이면 OK
 ls -l /dev/statusled           # 장치 파일이 생겼는지
-pinctrl get 20,21              # 둘 다 op(출력)로 나오는지
+pinctrl get 20,12              # 둘 다 op(출력)로 나오는지
 
 printf '\x01' | sudo tee /dev/statusled > /dev/null   # 초록만
 printf '\x02' | sudo tee /dev/statusled > /dev/null   # 빨강만
@@ -38,5 +40,5 @@ sudo rmmod statusled
 
 ## 같이 확인할 것
 
-- **LCD 드라이버와 같이 올렸을 때 LCD가 계속 동작하는가.** GPFSEL2를 LCD와 나눠 쓰기 때문에, 내 비트만 바꾸는 코드가 맞는지 여기서 드러납니다.
+- **LCD 드라이버와 같이 올렸을 때 LCD가 계속 동작하는가.** 초록은 GPFSEL2를, 빨강은 GPFSEL1을 LCD·버튼과 나눠 쓰기 때문에, 내 비트만 바꾸는 코드가 맞는지 여기서 드러납니다.
 - `rmmod` 뒤에 LED가 꺼지는가.
