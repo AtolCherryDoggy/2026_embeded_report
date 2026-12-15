@@ -207,6 +207,63 @@ lcd: loaded
 
 ---
 
+## 11. 작업 흐름
+
+라즈베리파이는 인터넷이 안 되므로, **통합 담당의 우분투 VM이 GitHub와 라즈베리파이 사이의 다리** 역할을 한다.
+
+```
+[A · B · C]   각자 컴퓨터에서 코드 작성 → GitHub에 push
+                     │
+[통합 담당]   우분투 VM: git pull → 드라이버 세 개 make (크로스 컴파일)
+                     │
+              scp로 .ko 파일과 app/ 폴더를 라즈베리파이로 복사
+                     │
+              라즈베리파이: insmod → 테스트 → sudo python3 app/pet.py
+                     │
+              결과(성공 / 에러 메시지)를 팀에 공유
+```
+
+| 항목 | 규칙 |
+| --- | --- |
+| 통합 담당 | 🔶 **미정** — 라즈베리파이를 가진 사람: `________` |
+| 우분투 VM | **받기 전용.** `git pull`만 하고 commit / push 하지 않는다 |
+| 컴파일 에러 | 통합 담당이 에러 메시지를 그대로 복사해서 해당 담당자에게 전달 → 담당자가 고쳐서 다시 push |
+| 하드웨어 테스트 부탁 | 각 담당자는 자기 폴더 `README.md`에 테스트 명령을 적어 둔다. 통합 담당은 그대로 실행하고 결과를 알려 준다 |
+| 파이썬 | 라즈베리파이 없이 `--fake` 모드로 먼저 검증한 뒤 올린다 |
+
+### 알아둘 점
+
+- **각자 컴퓨터(Windows / Mac)에서는 커널 모듈을 컴파일할 수 없다.** 컴파일 에러는 통합 담당이 빌드할 때 처음 발견되므로, push 전에 코드를 한 번 더 읽어 본다.
+- **2차 면담(각자 드라이버 단독 동작) 전에 세 명이 한 번은 모인다.** 각자 자기 드라이버를 직접 `insmod`하고 테스트해 본다. 면담에서 "직접 돌려 봤나?"라는 질문이 나올 수 있다.
+
+### 통합 담당이 매번 하는 일
+
+```bash
+# 우분투 VM
+cd 2026_embeded_report
+git pull
+
+make -C drivers/lcd       ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+make -C drivers/statusled ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+make -C drivers/button    ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+
+scp drivers/*/*.ko daeun@192.168.200.100:~/pet/
+scp -r app         daeun@192.168.200.100:~/pet/
+```
+
+```bash
+# 라즈베리파이 (8번 순서대로)
+cd ~/pet
+sudo insmod lcd.ko
+sudo insmod statusled.ko
+sudo insmod button.ko
+sudo python3 app/pet.py
+```
+
+`make` 명령은 각 폴더의 `Makefile`에 맞게 바뀔 수 있다. 접속 주소와 복사할 폴더(`~/pet/`)는 통합 담당 환경에 맞게 고친다.
+
+---
+
 ## 면담 예상 질문
 
 1. **세 모듈이 같은 GPFSEL 레지스터를 쓰는데 충돌은 어떻게 막았나?** → 3번
