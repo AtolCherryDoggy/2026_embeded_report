@@ -90,7 +90,7 @@
 | --- | --- |
 | 등록 방식 | **`misc_register`** — `/dev` 파일이 자동으로 생기고 major 번호 관리가 필요 없음 |
 | 장치 이름 | `button`, `statusled`, `lcd` → `/dev/button`, `/dev/statusled`, `/dev/lcd` |
-| 모듈 파일 | `button.ko`, `statusled.ko`, `lcd.ko` |
+| 모듈 파일 | `button.ko`, `statusled.ko`, `lcd_pat.ko` |
 | 권한 | root 전용, `sudo`로 실행 |
 
 ---
@@ -171,7 +171,7 @@ struct btn_event {
 
 ```bash
 # 올리기
-sudo insmod lcd.ko
+sudo insmod lcd_pat.ko
 sudo insmod statusled.ko
 sudo insmod button.ko
 sudo python3 app/pet.py
@@ -179,7 +179,7 @@ sudo python3 app/pet.py
 # 내리기 (pet.py 종료 후)
 sudo rmmod button
 sudo rmmod statusled
-sudo rmmod lcd
+sudo rmmod lcd_pat
 ```
 
 - `insmod`는 **한 번에 하나씩.** 여러 모듈이 동시에 GPFSEL을 고치지 않게 하기 위해서.
@@ -246,9 +246,11 @@ lcd: loaded
 cd 2026_embeded_report
 git pull
 
-make -C drivers/lcd       ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
-make -C drivers/statusled ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
-make -C drivers/button    ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+# KDIR = 라즈베리파이 커널을 빌드한 소스 폴더 (예: ~/linux). 빼먹으면 VM 자신의 PC용 커널로 빌드된다
+make -C drivers/lcd       KDIR=~/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+make -C drivers/statusled KDIR=~/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+make -C drivers/button    KDIR=~/linux ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu-
+file drivers/*/*.ko       # 셋 다 "ARM aarch64" 로 나와야 한다
 
 scp drivers/*/*.ko daeun@192.168.200.100:~/pet/
 scp -r app         daeun@192.168.200.100:~/pet/
@@ -257,7 +259,7 @@ scp -r app         daeun@192.168.200.100:~/pet/
 ```bash
 # 라즈베리파이 (8번 순서대로)
 cd ~/pet
-sudo insmod lcd.ko
+sudo insmod lcd_pat.ko
 sudo insmod statusled.ko
 sudo insmod button.ko
 sudo python3 app/pet.py
