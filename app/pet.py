@@ -24,7 +24,7 @@ else:
 
     def show(line1, line2=""):      # LCD는 정확히 32바이트만 받는다
         text = line1.ljust(16)[:16] + line2.ljust(16)[:16]
-        lcd.write(text.encode("latin-1"))   # latin-1 이라야 표정 바이트가 안 깨진다
+        lcd.write(text.encode("latin-1"))   # latin-1: 글자 1개 = 1바이트 → 정확히 32바이트
 
 def to_ratio(gaps):
     # 같은 사람도 빠르게/느리게 치므로 전체 길이로 나눠 리듬의 '모양'만 남긴다

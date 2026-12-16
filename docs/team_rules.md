@@ -99,7 +99,7 @@
 
 | 장치 | 방향 | 크기 | 정상 반환 | 크기가 틀리면 |
 | --- | --- | --- | --- | --- |
-| `/dev/button` | read | 20바이트 (`u32` × 5, 리틀엔디언) | 20 | 20 미만이면 `-EINVAL` |
+| `/dev/button` | read | 20바이트 (`u32` × 5, 리틀엔디언) | 20 | 20이 아니면 `-EINVAL` |
 | `/dev/statusled` | write | 1바이트 (bit0 초록, bit1 빨강) | 1 | 0이면 `-EINVAL` |
 | `/dev/lcd` | write | **정확히 32바이트** (1행 16 + 2행 16) | 32 | 32가 아니면 `-EINVAL` |
 | `/dev/lcd` | ioctl | `_IO(0xBD, 0)` = 화면 지우기 | 0 | 모르는 명령이면 `-ENOTTY` |
